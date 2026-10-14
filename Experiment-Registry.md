@@ -1,0 +1,17 @@
+# Experiment Registry
+
+The fixed v5 library contains **15 E00–E14 configurations** plus independent
+`upstream_vls256` and historical sparse8 controls. Adaptive Dispatch v2 adds
+**A0** (original E14), **A1** (small-size gate) and **A2** (512-byte prefix
+classifier) as compile-time A/B settings. The progressive fused A3 engine is
+**proposed, not implemented**.
+
+[Pattern catalogue](https://github.com/MA-Gustave/vla-methodlab/blob/main/experiments/PATTERN_LIBRARY.md) ·
+[Adaptive design](https://github.com/MA-Gustave/vla-methodlab/blob/main/docs/ADAPTIVE_DISPATCH_V2.md)
+
+Native tests 81–87 can be manually selected using the **integrated Studio**
+(`START_STUDIO.ps1` in the Lab repository), or run using the CLI. Test 87
+is a 60-minute exploratory prequalification survey with 174 synthetic JSON
+scenarios, not a measured result or a validated speedup.
+
+[Exploratory protocol](https://github.com/MA-Gustave/vla-methodlab/blob/main/docs/EXPLORATORY_PREQUALIFICATION_60M.md).
