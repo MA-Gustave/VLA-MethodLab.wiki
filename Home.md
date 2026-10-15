@@ -1,3 +1,5 @@
+**Licensing alert:** this published MethodLab repository **contains `engine/`**, with applicable simdjson licences. No upstream-integration licence is offered for *verified reserved original additions*; prior grants remain valid. See [Rights and provenance](Rights-and-Provenance).
+
 # VLA MethodLab — Wiki
 
 **Independent RVV-VLA experimental method, orchestration environment and reproducibility workspace.**
@@ -17,4 +19,4 @@ VLA MethodLab develops and evaluates optimization strategies; [VectorPath RVV](h
 
 **Historical status:** the imported reports are preserved from the supplied October 2026 snapshot. Ratios reported there are not independently rerun by this repository restructure. Source fingerprinting, exact baselines and the separate VectorPath version must be checked before reproducing a claim.
 
-The attached engine is a local `engine/` copy, intentionally excluded from MethodLab Git history. Original simdjson rights remain intact where that software is used.
+The repository currently includes a versioned `engine/` copy. Original simdjson rights and notices remain intact for that code.
