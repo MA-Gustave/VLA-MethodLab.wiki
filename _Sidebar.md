@@ -2,6 +2,9 @@
 
 - [Home](Home)
 - [Getting started](Getting-Started)
+- [Native studies 101–106](Campaigns-101-to-106)
+- [Test 106 release validation](Test-106-Release-Validation)
+- [Cloud-V / EPCC Studio](Studio-and-Remote-Runs)
 - [Research method](Benchmark-Methodology)
 - [Experiment registry](Experiment-Registry)
 - [Performance results](Performance-Results)

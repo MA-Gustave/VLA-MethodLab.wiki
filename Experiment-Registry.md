@@ -15,3 +15,7 @@ is a 60-minute exploratory prequalification survey with 174 synthetic JSON
 scenarios, not a measured result or a validated speedup.
 
 [Exploratory protocol](https://github.com/MA-Gustave/vla-methodlab/blob/main/docs/EXPLORATORY_PREQUALIFICATION_60M.md).
+
+## Newer native series (101–106)
+
+This E00–E14 catalogue predates the later A2 16 KiB reference and Stage 2 investigations. Tests 101–104 measured dedicated RVV A2 versus official **5.0.4 fallback**, not the earlier RVV-VLS256 baseline. Test 105 is a cross-compiler investigation; Test 106 is a **release-candidate gate**, neither is a completed native result in the supplied record. The release goal is **freeze after validation**, not an autonomous tuner. See [campaign registry](Campaigns-101-to-106) and [Test 106](Test-106-Release-Validation).
