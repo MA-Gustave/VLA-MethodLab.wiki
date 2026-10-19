@@ -1,25 +1,25 @@
-# Getting started — MethodLab plus VectorPath
+> **Evidence snapshot — 18 October 2026.** MethodLab is a separate research and validation repository; the shipped engine is VectorPath-RVV. Historical campaigns remain reproducible evidence, not new claims about a live GitHub branch.
 
-Place the two code repositories in neighboring folders:
+# Getting started — current clean MethodLab distribution
 
-```text
-workspace/
-  vla-methodlab/
-  vectorpath-rvv/
-```
+MethodLab and VectorPath are **different repositories**. MethodLab orchestrates controlled RVV benchmarks and preserves history; VectorPath is the source engine being distributed. Do not extract a full VectorPath ZIP **over MethodLab** or replace `engine/` to obtain an A2 release profile.
 
-In MethodLab:
+## Local setup and evidence
 
-```bash
-python tools/attach_vectorpath.py --source ../vectorpath-rvv
-python tools/verify_release.py
-python tools/check_publication.py
-```
+- Use the **complete cleaned MethodLab source distribution** in its own directory, with `studio/`, `tools/`, `orchestrator/`, `experiments/`, `engine/` and `results/` intact. Legacy `ZmartZnap`/snapshot tools are separate and were excluded from cleanup decisions.
+- Configure Cloud-V/EPCC credentials locally; never publish them, `.env`, SSH keys or tokens.
+- For historic runs, find their archived raw ZIPs under the classified `logs-reports/raw-native/` area or the release evidence bundle; **do not regenerate** finished Test 106 measurements solely for final documentation.
+- The **Test 107 local audit** consumes both Test 106 ZIPs and optionally the **complete frozen VectorPath source ZIP**; see [Test 107](Test-107-Formal-Audit).
 
-**For a brand-new standalone workspace only:** the attach tool copies the engine into a local ignored `engine/` directory. **Do not run it on the pinned historical MethodLab engine used by Tests 101–105.** It refuses to overwrite an existing engine; back it up and remove it manually if needed. It does not access the network or push code.
+## Which tests do what?
 
-Native benchmarking requires a supported RVV-capable Linux target, compatible toolchain, a verified SSH host key, user-managed credentials and explicit experiment launch. Consult [`README.md`](https://github.com/MA-Gustave/vla-methodlab/blob/main/README.md) and [`orchestrator/.env.example`](https://github.com/MA-Gustave/vla-methodlab/blob/main/orchestrator/.env.example) for setup. No credentials are provided.
+| Test(s) | Action |
+|---|---|
+| 101–104 | Historical remote native exploratory/confirmation campaigns |
+| 105 | Compiler-matrix experiment **prepared**, no native completion proved |
+| 106 | Completed remote native **release acceptance** on Cloud-V + EPCC |
+| 107 | **Local offline evidence audit**, no SSH/Slurm/compilation; historical audit already completed |
 
-## Current VectorPath A2 candidate and Test 106
+**Caution:** a local Studio Test 107 window froze for about an hour in one user attempt. Do not rerun it unattended or assume it is performing native work. The archived audit evidence is already available and should be preserved.
 
-Keep the separately installed **VectorPath-RVV A2 RC** under its own root. Apply the **Test 106 MethodLab DROP ROOT** to VLA-MethodLab without overwriting `engine/`: the new test reconstructs the release candidate in an isolated copy. Prepare 18 Performance JSON files and the JSONTestSuite Conformance corpus under the Studio corpus service, then run Test 106 once on each server. See [Test 106 validation](Test-106-Release-Validation) and [Studio operations](Studio-and-Remote-Runs).
+See [Studio runbook](Studio-and-Remote-Runs), [Test 106](Test-106-Release-Validation), [reproducibility](Reproducibility), [final release evidence](Final-Release-Evidence).

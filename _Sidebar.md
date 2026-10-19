@@ -1,17 +1,24 @@
-### VLA MethodLab
-
+### MethodLab — release evidence
 - [Home](Home)
 - [Getting started](Getting-Started)
-- [Native studies 101–106](Campaigns-101-to-106)
-- [Test 106 release validation](Test-106-Release-Validation)
+- [Campaigns 101–107](Campaigns-101-to-106)
+- [Test 105 compiler matrix](Test-105-Compiler-Matrix)
+- [Test 106 acceptance](Test-106-Release-Validation)
+- [Test 106 — 18 JSON](Test-106-Per-Document)
+- [Test 107 offline audit](Test-107-Formal-Audit)
+- [Native results](Performance-Results)
+- [Benchmark methodology](Benchmark-Methodology)
+- [CI #74–78](CI-74-to-78)
+- [Final release evidence](Final-Release-Evidence)
+- [Results / logs archive layout](Results-and-Archive-Layout)
+
+### Operations and research
 - [Cloud-V / EPCC Studio](Studio-and-Remote-Runs)
-- [Research method](Benchmark-Methodology)
-- [Experiment registry](Experiment-Registry)
-- [Performance results](Performance-Results)
-- [Evidence and logs](Evidence-and-Logs)
 - [Reproducibility](Reproducibility)
+- [Evidence and logs](Evidence-and-Logs)
+- [Experiment registry](Experiment-Registry)
 - [Research roadmap](Research-Roadmap)
 - [Publication security](Publication-Security)
 - [Rights and provenance](Rights-and-Provenance)
 
-[MethodLab repository](https://github.com/MA-Gustave/vla-methodlab) · [VectorPath RVV engine](https://github.com/MA-Gustave/vectorpath-rvv)
+[MethodLab repository](https://github.com/MA-Gustave/VLA-MethodLab) · [VectorPath engine](https://github.com/MA-Gustave/VectorPath-RVV)

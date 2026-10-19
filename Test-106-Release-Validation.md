@@ -1,53 +1,54 @@
-# Test 106 — VectorPath A2 release acceptance
+> **Evidence snapshot — 18 October 2026.** MethodLab is a separate research and validation repository; the shipped engine is VectorPath-RVV. Historical campaigns remain reproducible evidence, not new claims about a live GitHub branch.
 
-**Prepared on 18 October 2026; not yet approved.** This is a short final A/B to validate that the separately shipped VectorPath-RVV A2 RC retains the old experimental A2 performance. It is **not** a rerun of a Test 103 synthetic-only optimization.
+# Test 106 — completed native VectorPath release qualification
 
-## Version isolation and build variants
+**Status:** **COMPLETED on Cloud-V and EPCC** on 18 October 2026; **ENGINE PASS** for stable profile. This supersedes the older prepared-only protocol in previous wiki snapshots. Native measurements are archived; this is not a request to launch another two-hour run.
 
-The older `engine/` under VLA-MethodLab is source-hash pinned for Tests 101–105:
+## Why Test 106 was run
 
-| Original file | Historical SHA-256 |
+Ensure that a separately distributable VectorPath source snapshot using **A2 level 2 / 16 KiB / packed off / original Stage 2** reproduces MethodLab's established A2 performance, independent of the official fallback comparator.
+
+**Two baselines, two claims:** `VP_STABLE/A2_ORIGINAL` is the **internal consolidation gate**. `VP_STABLE/OFFICIAL_504` is the **external reported throughput** against official simdjson 5.0.4 **fallback**. The shipped fork remains **simdjson 5.0.3-derived**.
+
+## Five binaries per target
+
+| Build | Meaning |
 |---|---|
-| `engine/src/simdjson.cpp` | `fdaea284a48b30ab3e912e1cd3580e920fe186a229faabba97d9b24eed095e16` |
-| `engine/src/rvv/engines/engine_plan.h` | `7ebd7d2f4606c9ed9db77bcced50371e669698e5278f1afc4e5369fc5b4e7f4e` |
+| `OFFICIAL_504` | Official 5.0.4 fallback performance comparator |
+| `A2_ORIGINAL` | Pinned historical A2/16 KiB/packed off control |
+| `VP_STABLE` | Frozen VectorPath A2, original stable Stage 2, chosen for delivery |
+| `VP_SIMPLE` | `SIMPLE_RUN` optional research branch |
+| `VP_NL4` | `SIMPLE_RUN` + NL4 optional research branch |
 
-**Do not overwrite that engine.** The Test 106 patch contains a pinned RC overlay at `release_candidates/vectorpath_a2_rc_20261018/vectorpath_rc_sources.zip`. The worker validates hashes, constructs a separate source copy per run, then independently compiles:
+MethodLab `engine/` was preserved unchanged; the separate release-candidate overlay was staged in `release_candidates/vectorpath_a2_rc_20261018/vectorpath_rc_sources.zip`, then applied into isolated run/build source copies. **This small overlay is not the complete VectorPath source-distribution ZIP** checked optionally by Test 107.
 
-| Binary | Role |
-|---|---|
-| `OFFICIAL_504` | simdjson 5.0.4 official **fallback**, external comparison only |
-| `A2_ORIGINAL` | historical A2, 16 KiB, packed off — **same-machine control** |
-| `VP_STABLE` | new VectorPath A2 defaults, original stable Stage 2 |
-| `VP_SIMPLE` | new RC with SIMPLE_RUN enabled |
-| `VP_NL4` | new RC with SIMPLE_RUN + NL4 enabled |
+Historical fingerprints (before candidate modifications): `engine/src/simdjson.cpp` `fdaea284a48b30ab3e912e1cd3580e920fe186a229faabba97d9b24eed095e16`; `engine/src/rvv/engines/engine_plan.h` `7ebd7d2f4606c9ed9db77bcced50371e669698e5278f1afc4e5369fc5b4e7f4e`. These **are not the patched release candidate source hashes**.
 
-Cloud-V uses native GCC; EPCC uses existing LLVM16 cross compilation + Slurm on RISC-V. No compiler/hardware pooling is permitted for the headline acceptance gate.
+## Recorded native runs and gates
 
-## Data and qualification
+| Property | Cloud-V | EPCC |
+|---|---:|---:|
+| Native target | `bpf3-16G-2`, GCC | `rvc02`, Clang 16 |
+| All Test 106 measurement rows | 92,435 | 75,400 |
+| Completed rounds | 136 | 111 |
+| `VP_STABLE/OFFICIAL_504` on 18 public JSONs | **1.6007× (+60.07%)** | **1.8946× (+89.46%)** |
+| `VP_STABLE/A2_ORIGINAL` geomean | **1.00001× (+0.001%)** | **0.99959× (−0.041%)** |
+| Worst public document vs A2 | 0.9976× | 0.9970× |
+| JSONTestSuite conformance cases | 340, 0 reported mismatch | 340, 0 reported mismatch |
+| Stable-vs-A2 binary SHA equality on same host | Yes | Yes |
+| **Release gate** | **PASS** | **PASS** |
 
-- **18 pinned original public simdjson-data JSON** — primary performance gate, each document weighed equally.
-- **340 pinned JSONTestSuite cases** — correctness and acceptance/rejection; `i_` inputs are implementation-dependent, not normative, and only mutually accepted `y_` documents enter an independent tiny-JSON performance stratum.
-- **206 exact-size synthetic escape probes** checked in preflight. For timed work, 24 explore + 24 independently seeded confirm probes covering newline, mixed and Unicode escapes; never pooled into public performance means.
-- Candidate and original outputs checked for DOM agreement, JSONTestSuite conformance and hashed input identity **before benchmarking**. DOM, Stage 1 and Stage 2 measured separately; random paired order, anchor drift recorded.
+**Acceptance rule, fixed before confirmation:** geometric mean stable/A2 across 18 public files **≥0.995×**, and investigate any per-file ratio **below 0.980×**. All pass for `VP_STABLE`. `VP_NL4` fails on Cloud-V (0.9797× on `twitterescaped.json`), and is **not a release default**. `VP_SIMPLE` passes formal thresholds but remains opt-in because there is no compelling uniform public benefit.
 
-## Predeclared release gate (confirmation only, on BOTH machines)
+## Correctness and non-representative performance populations
 
-- `VP_STABLE / A2_ORIGINAL` public-document geometric mean **≥ 0.995×**.
-- No original public document with ratio below **0.980×** without explicit investigation/rejection.
-- Zero normative JSONTestSuite failures and zero cross-variant correctness mismatches.
-- Review tiny-file regression and synthetic escape families separately.
-- Optional SIMPLE_RUN/NL4 are **not promoted** on synthetic speedups alone; require real-world escaped-heavy holdouts and no public regression on both machines.
+- **18 original pinned public JSONs:** performance headline, **confirmation only**, equal document weighting.
+- **340 JSONTestSuite cases on each host:** conformance; invalid `n_` and ambiguous `i_` are **not** part of the throughput headline.
+- **95 very small valid `y_` fixtures:** measured separately, median **8 bytes**; `VP_STABLE/OFFICIAL_504` **0.6665× Cloud-V** and **0.8497× EPCC**. Real limitation, not a correctness mismatch.
+- **Synthetic newline/mixed/Unicode escapes:** research diagnostics; giant gains on dense escapes for optional decoders, **not** an argument for global promotion.
 
-Result fields include `public_gate106.json`, `conformance106.csv/json`, raw `results106.csv`, `summary106.json` and `REPORT_106.md`; preserve remote/local verified archives and `builds106.json`.
+## Source identity and reporting
 
-## Operator workflow
+The five relevant patched C++ source files in the frozen **full VectorPath distribution** are SHA-identical to the Test 106 manifests. Within each host `VP_STABLE` and `A2_ORIGINAL` had identical ELF SHA-256. Keep source and binary identity claims scoped accordingly; do not assume the independent CI #78 SHA represents this exact source.
 
-1. Apply the **Test 106 MethodLab DROP ROOT to MethodLab only**, without replacing `engine/`; install the VectorPath A2 RC separately in VectorPath's own root.
-2. Connect the independent Studio Cloud-V and EPCC windows. In **JSON Corpus**, prepare and SHA-verify Performance and Conformance fixtures.
-3. In each **Tests → 106**, click Refresh, Run **once**. Await remote detached PID on Cloud-V or actual Slurm job ID on EPCC.
-4. Native measurement budget is **2 h per machine** (one hour exploration and one hour confirmation). Compilation, queueing and copying add time.
-5. When complete, Refresh → Download. Keep both `test106_results.zip` packages; compare each 18-file result and correctness gate before declaring the RC shippable.
-
-**No Test 106 remote result is supplied with these wiki sources.** Do not replace `ready to run` with `validated` until both native archives are analyzed.
-
-See [Benchmark Methodology](Benchmark-Methodology) and the separate [VectorPath RC](https://github.com/MA-Gustave/vectorpath-rvv/wiki/Release-Candidate-A2-2026-10-18).
+**Next:** [all 18 per-file data](Test-106-Per-Document), [final Test 107 evidence audit](Test-107-Formal-Audit), [methodology](Benchmark-Methodology) and [source custody](Final-Release-Evidence).

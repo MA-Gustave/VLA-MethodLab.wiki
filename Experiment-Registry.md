@@ -19,3 +19,7 @@ scenarios, not a measured result or a validated speedup.
 ## Newer native series (101–106)
 
 This E00–E14 catalogue predates the later A2 16 KiB reference and Stage 2 investigations. Tests 101–104 measured dedicated RVV A2 versus official **5.0.4 fallback**, not the earlier RVV-VLS256 baseline. Test 105 is a cross-compiler investigation; Test 106 is a **release-candidate gate**, neither is a completed native result in the supplied record. The release goal is **freeze after validation**, not an autonomous tuner. See [campaign registry](Campaigns-101-to-106) and [Test 106](Test-106-Release-Validation).
+
+## Release-phase disposition (18 October 2026)
+
+This registry predates the final native release comparison. Tests **101–104** are completed RISC-V research evidence; **105** is a compiler/toolchain protocol with no verified native cross-over; **106** is the **completed native VectorPath A2 acceptance**; **107** is the **completed offline formal evidence gate**, not a new benchmark. See [current campaign registry](Campaigns-101-to-106), [Test 106](Test-106-Release-Validation), [Test 107](Test-107-Formal-Audit).

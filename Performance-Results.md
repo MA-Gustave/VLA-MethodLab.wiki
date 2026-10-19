@@ -1,39 +1,38 @@
-# Performance results — baseline, gains, regressions
+> **Evidence snapshot — 18 October 2026.** MethodLab is a separate research and validation repository; the shipped engine is VectorPath-RVV. Historical campaigns remain reproducible evidence, not new claims about a live GitHub branch.
 
-Figures below are **reported historical measurements**, **not** a final release certificate for the new VectorPath RC. Document the native machine, compiler, input corpus and actual implementation of each comparator.
+# Performance results — measured gains and limitations
 
-## Historical VLS256 baseline, different experiment
+## Final frozen release candidate (Test 106)
 
-| Study | E14 DOM / official v5.0.3 RVV-VLS256 | Evidence |
-|---|---:|---|
-| 3h exploratory study | 1.473× | [3h observations](https://github.com/MA-Gustave/vla-methodlab/blob/main/results/runs/2026-10-10-engine-library-3h/observations.csv) |
-| 8h stage study | 1.502× DOM, 1.601× Stage 1, 1.298× Stage 2 | [8h report](https://github.com/MA-Gustave/vla-methodlab/blob/main/docs/results/2026-10-11-stage-profile-8h.md) |
-
-These are **not** against the later official v5.0.4 fallback baseline. The 8h E14 Stage 1 was only 0.417× the official reference on escaped-heavy documents; do not infer universal wins.
-
-## Recent original public JSON: A2 / official 5.0.4 fallback
-
-| Run | EPCC DOM | Cloud-V DOM | Scope |
-|---|---:|---:|---|
-| Test 101 | 1.887× (+88.74%) | 1.629× (+62.90%) | 18 original pinned public JSONs |
-| Test 102 | 1.892× (+89.2%) | 1.607× (+60.7%) | 18 originals; Stage 1/2 attribution separately |
-| Test 104 | **1.8944× (+89.44%)** | **1.5945× (+59.45%)** | 18 originals; independent conformance corpus |
-
-**These reflect RVV A2 versus official fallback**, not old-to-new VectorPath RC gain. Differences between campaigns include measurement noise. Stage 1 and Stage 2 throughputs are not additive.
-
-## Test 104 Stage 2 variants relative to unchanged A2
-
-| On 18 original public JSONs | EPCC DOM | Cloud-V DOM |
+| Comparison | Cloud-V native GCC | EPCC LLVM 16 |
 |---|---:|---:|
-| SIMPLE_RUN / original A2 | 1.0032× (+0.32%) | 0.9970× (−0.30%) |
-| NL4 / original A2 | 1.0030× (+0.30%) | 0.9932× (−0.68%) |
+| `VP_STABLE` / official simdjson **5.0.4 fallback**, 18 public JSON | **1.6007× (+60.07%)** | **1.8946× (+89.46%)** |
+| Stable / original A2 on the same host | **1.00001× (+0.001%)** | **0.99959× (−0.041%)** |
+| Stable Stage 1 / official fallback | 2.0376× | 2.5035× |
+| Stable Stage 2 / official fallback | 1.2727× | 1.4687× |
+| 95 tiny valid JSONTestSuite documents / official fallback | **0.6665× (−33.35%)** | **0.8497× (−15.03%)** |
 
-SIMPLE_RUN/NL4 show **large gains** on homemade dense-escape stress inputs, but the public-file result is neutral/mixed; they remain optional and default-disabled in VectorPath's RC.
+**The 18 public JSONs are the primary confirmation population** and weighted equally in the geometric mean. The 95 tiny files range 2–110 bytes (median 8); treat them as a separate, unfavorable size stratum. Stage 1 / Stage 2 are distinct timed operations, not additive throughput components. Official fallback is not the fastest official x86 or an official RVV backend.
 
-## Standardized JSONTestSuite micro-documents
+## Experimental Stage 2: why we are not shipping it by default
 
-Test 104 checked 340 cases per machine, reporting zero conformance-label or cross-variant disagreements. The 95 valid `y_` files are 2–110 bytes, median 8 bytes. Original A2 DOM / official fallback was **0.8501× EPCC** and **0.6591× Cloud-V** on these very small files. Do not pool these with the 18 larger public documents or assert a universal >1× result.
+| Incremental DOM throughput vs A2 on 18 public JSONs | Cloud-V | EPCC |
+|---|---:|---:|
+| `VP_SIMPLE` | **−0.354%** | **+0.309%** |
+| `VP_NL4` | **−0.628%** | **+0.382%** |
 
-## Release verdict pending
+`VP_NL4` fails the Cloud-V release gate, with 0.9797× on `twitterescaped.json`. Dense synthetic escape workloads gain a lot (e.g. SIMPLE_RUN mixed **+34.34% Cloud-V / +39.19% EPCC**) but do not represent normal public workload distribution. Stable A2, original Stage 2, remains the chosen configuration.
 
-Test 105 (GCC-vs-LLVM) was designed; its final native conclusions are **not available in the supplied evidence**. Test 106 (new VectorPath stable RC vs old A2) has been packaged but **native results are pending**. Refer to [Test 106](Test-106-Release-Validation) before labelling RC stable or shipping a final performance result.
+## Historical campaigns (not identical denominators/procedures)
+
+| Test | Cloud-V vs external baseline | EPCC vs external baseline | Caveat |
+|---|---:|---:|---|
+| 89 | +64.1% | — | official 5.0.3 **VLS256**, exploratory corpus |
+| 101 | +62.90% | +88.74% | official 5.0.4 fallback, different DOM benchmark procedure |
+| 102 | +60.74% | +89.24% | diagnostic stage timings |
+| 104 | +59.45% | +89.44% | independent correctness corpus |
+| **106** | **+60.07%** | **+89.46%** | frozen candidate, same-host A2 non-regression gate |
+
+Historical percentages are not additive and cannot be used to prove an optimization regression without identical code, tools and conditions. Within Test 106, stable/old-A2 outputs had identical binary SHA-256 on each host.
+
+Read [18 per-document table](Test-106-Per-Document), [method](Benchmark-Methodology), [Test 106 gate](Test-106-Release-Validation), [historical registry](Campaigns-101-to-106).

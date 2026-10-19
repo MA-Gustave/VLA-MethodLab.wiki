@@ -1,21 +1,28 @@
-# Studio — Cloud-V / EPCC operations and result retrieval
+> **Evidence snapshot — 18 October 2026.** MethodLab is a separate research and validation repository; the shipped engine is VectorPath-RVV. Historical campaigns remain reproducible evidence, not new claims about a live GitHub branch.
 
-The Windows Studio operates two independent machine profiles. **Cloud-V uses native GCC**; **EPCC builds with LLVM16 on the login node and submits work through Slurm**. Remote jobs continue after Studio disconnects only once their process or scheduler launch has been confirmed.
+# Studio: Cloud-V, EPCC and local release audit
 
-## Running a controlled experiment
+## Three execution types
 
-1. Keep `engine/` pinned for older Tests 101–105. Use Test 106's separate overlay for the new VectorPath RC.
-2. In **JSON Corpus**, confirm both pinned **Performance** (18 original JSONs) and **Conformance** (JSONTestSuite) inputs; the launcher synchronizes and SHA-validates remote copies.
-3. Select the intended test number in **Tests**, then **Refresh → Run** once. Wait for Cloud-V detached PID or EPCC Slurm job ID before disconnecting.
-4. Watch **phase / rows / last update / completed status**, not just elapsed time. Build, queue and measured runtime differ; a folder age of 8 hours alone is not proof of 8 hours of measurement.
-5. When remote `statusNNN.json` says `completed` and the result ZIP exists, Studio should show **Completed / ZIP ready**; use **Download** and retain the archive. Failure packets may be downloadable even without a success verdict.
+| Kind | Example | Remote requirements | Runtime meaning |
+|---|---|---|---|
+| Cloud-V native | Test 106 on `bpf3-16G-2` | SSH, GCC compile, detached native job | Full benchmark elapsed time, status files, measured rows |
+| EPCC scheduler | Test 106 on `rvc02` | SSH, LLVM cross-build, Slurm | Queue+build+native Slurm run; verify job ID |
+| **Local evidence audit** | **Test 107** | **None** | Reads two existing result ZIPs; **no benchmarking** |
 
-## If Studio says Preparing while server says Completed
+## For remote historical reruns only
 
-The Test 103 incident was an **UI campaign-registration/refresh problem**, not a failure of the benchmark: Cloud-V's native run had `completed` and 118,560 rows while Studio still showed Preparing. Local patches for Tests 103/104 subsequently fixed campaign IDs, result-panel routing and exception isolation. Confirm the installed Lab includes the latest patch; **do not rerun a completed native campaign merely to fix its UI state**.
+- Verify the 18 pinned Performance JSON and JSONTestSuite Conformance corpus SHA-256; confirm target backend and toolchain.
+- Select the correct test. Press **Run once**, wait for an actual detached PID or Slurm job ID, then trust **remote status and ZIP presence** over an old UI label.
+- The historic Test 103 “Preparing” despite a completed server job was a Studio registration/status bug, not evidence of a failed native campaign. Never launch a duplicate benchmark because Refresh seems stale.
+- Capture complete status/build/results even for a preflight error; do not publish performance if correctness failed.
 
-For Test 106 specifically, use `test106-cloudv-runs/` or `test106-epcc-runs/`, inspect `status106.json`, build logs, `public_gate106.json` and `test106_results.zip`; never merge machine folders. If a run fails preflight or native correctness, preserve its diagnostic archive and do not claim performance qualification.
+## Test 107 local workflow and known issue
 
-## Publish responsibly
+Inputs are Test 106 Cloud-V + EPCC result ZIP files, **optionally** full VectorPath source ZIP; select them *without extracting*. MethodLab's nested `vectorpath_rc_sources.zip` is a small **Test 106 build overlay**, not the complete optional Test 107 source package. An observed Tkinter GUI invocation stopped responding for approximately **one hour**; this is abnormal for an offline audit. The previous audited report is sufficient as research evidence; investigate GUI threading separately rather than rerun Test 106.
 
-Results archives, logs and local workstation caches can contain personal paths, addresses, hostnames and SSH trace information. Follow [Publication Security](Publication-Security) and publish sanitized metrics, source SHA-256, compiler identities, manifests and negative cases rather than raw credential-bearing consoles.
+## Operating the cleaned directory
+
+Keep `engine/` historic SHA-pinned; put source candidate in `release_candidates/` and native archives in the results/evidence area. Preserve old `results/runs/` relative paths where diagnostic tools depend on them. Clean root does **not** mean deleting source history.
+
+For publishing, sanitize host identities, paths, job logs, SSH commands and credentials. See [archive policy](Results-and-Archive-Layout) and [publication security](Publication-Security).
